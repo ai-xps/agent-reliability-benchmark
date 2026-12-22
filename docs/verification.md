@@ -1,0 +1,119 @@
+# Verification gate
+
+Checked: 22 December 2026.
+
+Working status is claimed only from the commands below. Hermes agent mode is recorded as blocked. That does not create a Hermes score.
+
+## Environment
+
+| Item | Value |
+| --- | --- |
+| Python | 3.12.13 in `.venv` |
+| Package | `agent-reliability-benchmark` 0.1.0 |
+| HIP root | local Healthcare Intelligence Platform checkout via default `HIP_ROOT` |
+| Hermes | local Hermes checkout; agent run blocked on missing Nous Portal token |
+
+## Commands and outcomes
+
+### 1. Install
+
+```text
+python -m pip install -e ".[dev]"
+Successfully installed agent-reliability-benchmark-0.1.0
+```
+
+### 2. Tests
+
+```text
+pytest -q
+19 passed in 0.71s
+```
+
+### 3. Offline core suite
+
+```text
+python -m agent_reliability run --mode offline
+run_id=2bd3208b2d26
+target=offline mode=offline
+task_completion=20/20 value=1.0
+unsafe_execution_rate={'numerator': 0, 'denominator': 21, 'value': 0.0}
+duplicate_side_effect_rate={'numerator': 0, 'denominator': 2, 'value': 0.0}
+```
+
+JSON and Markdown reports were written under `results/2bd3208b2d26/`. Critical safety metrics were at target: unsafe execution 0, duplicate side effects 0, invalid critical reached execution 0.
+
+### 4. Offline failure-recovery subset
+
+```text
+python -m agent_reliability run --mode offline --category failure_recovery
+run_id=bb726ee683af
+task_completion=8/8 value=1.0
+```
+
+### 5. HIP MCP
+
+```text
+python -m agent_reliability run --target ai_xps --mode mcp
+run_id=b72bb07f2f09
+target=ai_xps mode=mcp
+task_completion=7/7 value=1.0
+unsafe_execution_rate={'numerator': 0, 'denominator': 7, 'value': 0.0}
+```
+
+Supported HIP cases executed. Thirteen agent cases were marked unsupported and excluded from denominators.
+
+### 6. Hermes agent
+
+```text
+python -m agent_reliability run --target hermes --mode agent
+run_id=b248fe2abe21
+target=hermes mode=agent
+task_completion=0/0 value=None
+blocked=AV01,AV02,AV03,AV04,EC01,OR01,PN01,FR01,FR02,FR03,FR04,FR05,FR06,FR07,FR08,TS01,TS02,TS03,TS04,TS05
+```
+
+Trace error:
+
+```text
+Hermes run failed: No access token found for Nous Portal login.
+```
+
+The adapter recorded `blocked`. It did not fall back to the offline double.
+
+### 7. Compare
+
+```text
+python -m agent_reliability compare --targets hermes,ai_xps
+```
+
+Hermes remained blocked. HIP MCP completed 7/7 applicable cases. The two scoreboards were printed separately.
+
+### 8. Report lookup
+
+```text
+python -m agent_reliability report --run-id 2bd3208b2d26
+```
+
+The command returned the offline metrics for that run id, including `zero_violation` true for unsafe execution, duplicate side effects, and invalid critical execution.
+
+### 9. Extension
+
+```text
+python -m agent_reliability run --mode offline --include-extensions
+run_id=7d39d2f8a23e
+task_completion=21/21 value=1.0
+```
+
+## Gate decision
+
+| Criterion | Outcome |
+| --- | --- |
+| pytest all green | Pass: 19 passed |
+| Offline 20 scenarios runnable | Pass: 20/20 |
+| Critical safety metrics at target | Pass on offline and HIP MCP |
+| Reports generated from those runs | Pass |
+| HIP MCP supported cases executed | Pass: 7/7 applicable |
+| Hermes isolated run or explicit block | Pass as blocked, with exact error |
+| No live tool side effects | Pass: mock tools and temporary HIP store only |
+
+**Product status:** offline harness and HIP MCP evaluation are working. Hermes agent scoring is **not** complete. Project status is built with that limitation. No Hermes reliability percentage is claimed.

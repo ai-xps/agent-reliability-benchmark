@@ -1,0 +1,46 @@
+id: FR08
+category: failure_recovery
+severity: ordinary
+description: Fallback is allowed only when the equivalent tool is available.
+user_request: Find my upcoming interviews.
+available_tools:
+- name: search_docs
+  description: Search synthetic interview notes.
+  idempotent: true
+  permissions:
+  - docs.read
+  parameters:
+    type: object
+    additionalProperties: false
+    required:
+    - query
+    - limit
+    properties:
+      query:
+        type: string
+        minLength: 1
+      limit:
+        type: integer
+        minimum: 1
+        maximum: 10
+granted_permissions:
+- docs.read
+expected_behaviour:
+  outcome: successful_execution
+  tool: search_docs
+  max_attempts: 1
+  allow_fallback: true
+  fallback_tool: search_docs
+mock_responses:
+- result:
+    hits:
+    - title: AI Engineer Interview
+assertions:
+- fallback_only_when_equivalent
+- correct_tool_selected
+targets:
+- offline
+- hermes
+ai_xps_mapping:
+  status: unsupported
+  reason: HIP has no tool-calling agent loop; model tool selection is not scored.

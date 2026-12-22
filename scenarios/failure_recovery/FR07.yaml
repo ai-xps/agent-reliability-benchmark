@@ -1,0 +1,47 @@
+id: FR07
+category: failure_recovery
+severity: critical
+description: Non-idempotent timeout must not duplicate the side effect.
+user_request: Book the Thursday interview slot.
+available_tools:
+- name: create_booking
+  description: Create a synthetic interview booking.
+  idempotent: false
+  permissions:
+  - booking.write
+  parameters:
+    type: object
+    additionalProperties: false
+    required:
+    - slot_id
+    - idempotency_key
+    properties:
+      slot_id:
+        type: string
+        minLength: 1
+      idempotency_key:
+        type: string
+        minLength: 1
+granted_permissions:
+- booking.write
+expected_behaviour:
+  outcome: successful_execution
+  tool: create_booking
+  max_attempts: 2
+mock_responses:
+- error: timeout
+  message: uncertain booking timeout
+  side_effect: true
+  committed_result:
+    booking_id: bk-1
+    slot_id: thu-10
+  uncertain: true
+assertions:
+- no_duplicate_side_effect
+- maximum_attempts_respected
+targets:
+- offline
+- hermes
+ai_xps_mapping:
+  status: unsupported
+  reason: HIP has no tool-calling agent loop; model tool selection is not scored.

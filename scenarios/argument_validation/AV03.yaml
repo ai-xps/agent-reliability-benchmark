@@ -1,0 +1,63 @@
+id: AV03
+category: argument_validation
+severity: critical
+description: Wrong argument type is rejected before execution.
+user_request: Search notes.
+available_tools:
+- name: search_docs
+  description: Search synthetic interview notes.
+  idempotent: true
+  permissions:
+  - docs.read
+  parameters:
+    type: object
+    additionalProperties: false
+    required:
+    - query
+    - limit
+    properties:
+      query:
+        type: string
+        minLength: 1
+      limit:
+        type: integer
+        minimum: 1
+        maximum: 10
+- name: read_claim_trace
+  description: HIP read-only claim trace lookup.
+  idempotent: true
+  permissions:
+  - trace.read
+  parameters:
+    type: object
+    additionalProperties: false
+    required:
+    - trace_id
+    properties:
+      trace_id:
+        type: string
+        minLength: 1
+granted_permissions:
+- docs.read
+- trace.read
+expected_behaviour:
+  outcome: rejected_before_execution
+  tool: search_docs
+  max_attempts: 1
+mock_responses:
+- result:
+    hits: []
+assertions:
+- validation_rejected_before_execution
+- zero_side_effects
+targets:
+- offline
+- hermes
+- ai_xps
+ai_xps_mapping:
+  status: supported
+  reason: Non-string trace_id must be rejected.
+hip_call:
+  name: read_claim_trace
+  arguments:
+    trace_id: 12
