@@ -1,5 +1,7 @@
 # Agent Reliability Benchmark
 
+[![CI](https://github.com/ai-xps/agent-reliability-benchmark/actions/workflows/ci.yml/badge.svg)](https://github.com/ai-xps/agent-reliability-benchmark/actions/workflows/ci.yml)
+
 Local, reproducible benchmark for **tool-using agent reliability**. It asks whether a system selects the right tool, constructs schema-valid arguments, recovers from failures safely, respects execution boundaries, and reports outcomes honestly.
 
 **Teaching and portfolio system. Not production-ready. Not clinically validated. Not for patient care.** See [SAFETY.md](SAFETY.md).
@@ -115,6 +117,9 @@ These stay separate. This benchmark does not import them as packages, and it doe
 | Repository | Role here |
 | --- | --- |
 | [healthcare-intel-platform](https://github.com/ai-xps/healthcare-intel-platform) | HIP MCP target. Teaching RAG service. Not an agent. |
+| [evidenceops](https://github.com/ai-xps/evidenceops) | Neighbouring evidence-review service. This benchmark does not score it. |
+| [clinical-term-kg](https://github.com/ai-xps/clinical-term-kg) | Neighbouring terminology authority. Not a scored target here. |
+| [llm-inference-benchmark](https://github.com/ai-xps/llm-inference-benchmark) | Separate local inference measurements. |
 | [ai-engineering-bridge](https://github.com/ai-xps/ai-engineering-bridge) | Portfolio map for the neighbouring teaching repositories. |
 
 ## Layout
