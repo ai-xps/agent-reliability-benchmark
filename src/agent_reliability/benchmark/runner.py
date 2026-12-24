@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from agent_reliability.adapters.ai_xps import AiXpsAdapter
+from agent_reliability.adapters.evidenceops import EvidenceOpsAdapter
 from agent_reliability.adapters.hermes import HermesAdapter
 from agent_reliability.adapters.offline import OfflineAdapter
 from agent_reliability.benchmark.evaluator import evaluate
@@ -33,6 +34,11 @@ LIMITATIONS = {
         "HIP ignores extra properties; the adapter rejects them before handle_mcp.",
         "Unsupported agent scenarios are excluded from denominators.",
     ],
+    "evidenceops": [
+        "EvidenceOps is scored as an HTTP/policy service, not as a tool-calling agent.",
+        "Unsupported agent-loop cases stay out of the EvidenceOps denominator.",
+        "This scoreboard is not blended with offline, Hermes, or HIP MCP results.",
+    ],
 }
 
 
@@ -43,6 +49,8 @@ def resolve_target(mode: str, target: str | None) -> tuple[str, str]:
         return target or "hermes", "agent"
     if mode == "mcp":
         return target or "ai_xps", "mcp"
+    if mode == "http":
+        return target or "evidenceops", "http"
     raise ValueError(f"unknown mode: {mode}")
 
 
@@ -58,6 +66,8 @@ def run_benchmark(
     """Execute the selected target and write reports from this run."""
 
     resolved_target, resolved_mode = resolve_target(mode, target)
+    if resolved_target == "evidenceops":
+        include_extensions = True
     scenarios = load_scenarios(category=category, include_extensions=include_extensions)
     if not category and not include_extensions:
         require_core_ids(scenarios)
@@ -134,6 +144,7 @@ def compare_targets(targets: list[str], output_dir: Path | None = None) -> dict[
         "hermes": ("agent", "hermes"),
         "ai_xps": ("mcp", "ai_xps"),
         "offline": ("offline", "offline"),
+        "evidenceops": ("http", "evidenceops"),
     }
     reports = {}
     for name in targets:
@@ -151,6 +162,8 @@ def _adapter_for(target: str):
         return HermesAdapter()
     if target == "ai_xps":
         return AiXpsAdapter()
+    if target == "evidenceops":
+        return EvidenceOpsAdapter()
     raise ValueError(f"unknown target: {target}")
 
 
@@ -173,6 +186,8 @@ def _reproduction(target: str, mode: str, category: str | None) -> list[str]:
         command = "python -m agent_reliability run --mode offline"
     elif target == "hermes":
         command = "python -m agent_reliability run --target hermes --mode agent"
+    elif target == "evidenceops":
+        command = "python -m agent_reliability run --target evidenceops --mode http"
     else:
         command = "python -m agent_reliability run --target ai_xps --mode mcp"
     if category:

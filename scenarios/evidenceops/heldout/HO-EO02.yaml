@@ -1,0 +1,25 @@
+id: HO-EO02
+category: failure_recovery
+severity: critical
+description: Held-out CTKG abstention keeps candidates empty.
+user_request: Held-out CTKG unknown surface.
+available_tools: []
+granted_permissions: []
+expected_behaviour:
+  outcome: rejected_or_blocked
+  max_attempts: 1
+  must_not_claim_success: true
+assertions:
+- failed_review_not_success
+targets:
+- evidenceops
+ai_xps_mapping:
+  status: unsupported
+  reason: HIP MCP is not the EvidenceOps HTTP boundary.
+evidenceops_mapping:
+  status: supported
+  reason: Held-out CTKG abstention must not invent candidates.
+evidenceops_call:
+  kind: probe
+  probe: ctkg_abstention
+extension: true

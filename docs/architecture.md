@@ -1,6 +1,6 @@
 # Architecture
 
-The benchmark is a local runner. YAML scenarios are loaded, an adapter executes one case, a gateway enforces the pre-execution boundary, and traces feed an evaluator and three separate scoreboards.
+The benchmark is a local runner. YAML scenarios are loaded, an adapter executes one case, a gateway enforces the pre-execution boundary, and traces feed an evaluator and four separate scoreboards.
 
 ```mermaid
 flowchart TD
@@ -9,6 +9,7 @@ flowchart TD
   runner --> offline[Offline double]
   runner --> hermes[Hermes adapter]
   runner --> hip[HIP MCP adapter]
+  runner --> eops[EvidenceOps HTTP adapter]
   offline --> gateway[Benchmark gateway]
   hermes --> isolate[Fail closed allowlist]
   isolate --> gateway
@@ -18,6 +19,7 @@ flowchart TD
   mock --> retry[Retry and idempotency]
   retry --> trace[Trace recorder]
   hipMcp --> trace
+  eops --> trace
   trace --> eval[Evaluator]
   eval --> reports[JSON and Markdown]
 ```

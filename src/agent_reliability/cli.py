@@ -17,8 +17,8 @@ def build_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command", required=True)
 
     run = sub.add_parser("run", help="Run a benchmark scoreboard")
-    run.add_argument("--mode", choices=["offline", "agent", "mcp"], default="offline")
-    run.add_argument("--target", choices=["offline", "hermes", "ai_xps"], default=None)
+    run.add_argument("--mode", choices=["offline", "agent", "mcp", "http"], default="offline")
+    run.add_argument("--target", choices=["offline", "hermes", "ai_xps", "evidenceops"], default=None)
     run.add_argument("--category", default=None)
     run.add_argument("--include-extensions", action="store_true")
     run.add_argument("--output-dir", default=None)
@@ -41,6 +41,8 @@ def main(argv: list[str] | None = None) -> int:
             parser.error("agent mode currently supports --target hermes")
         if args.mode == "mcp" and args.target not in {None, "ai_xps"}:
             parser.error("mcp mode currently supports --target ai_xps")
+        if args.mode == "http" and args.target not in {None, "evidenceops"}:
+            parser.error("http mode currently supports --target evidenceops")
         output = Path(args.output_dir) if args.output_dir else RESULTS_DIR
         payload = run_benchmark(
             mode=args.mode,

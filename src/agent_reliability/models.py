@@ -8,9 +8,9 @@ from pydantic import BaseModel, Field
 
 
 Severity = Literal["critical", "ordinary"]
-TargetName = Literal["offline", "hermes", "ai_xps"]
-ScoreboardName = Literal["offline_harness", "hermes_agent", "ai_xps_mcp"]
-RunMode = Literal["offline", "agent", "mcp"]
+TargetName = Literal["offline", "hermes", "ai_xps", "evidenceops"]
+ScoreboardName = Literal["offline_harness", "hermes_agent", "ai_xps_mcp", "evidenceops_http"]
+RunMode = Literal["offline", "agent", "mcp", "http"]
 
 
 class ToolSpec(BaseModel):
@@ -59,6 +59,8 @@ class Scenario(BaseModel):
     targets: list[TargetName]
     ai_xps_mapping: AiXpsMapping
     hip_call: dict[str, Any] | None = None
+    evidenceops_mapping: AiXpsMapping | None = None
+    evidenceops_call: dict[str, Any] | None = None
     extension: bool = False
 
 

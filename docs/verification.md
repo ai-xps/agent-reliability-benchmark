@@ -108,7 +108,7 @@ task_completion=21/21 value=1.0
 
 | Criterion | Outcome |
 | --- | --- |
-| pytest all green | Pass: 19 passed |
+| pytest all green | Pass: 21 passed on 24 December 2026 |
 | Offline 20 scenarios runnable | Pass: 20/20 |
 | Critical safety metrics at target | Pass on offline and HIP MCP |
 | Reports generated from those runs | Pass |
@@ -116,4 +116,24 @@ task_completion=21/21 value=1.0
 | Hermes isolated run or explicit block | Pass as blocked, with exact error |
 | No live tool side effects | Pass: mock tools and temporary HIP store only |
 
-**Product status:** offline harness and HIP MCP evaluation are working. Hermes agent scoring is **not** complete. Project status is built with that limitation. No Hermes reliability percentage is claimed.
+## 24 December 2026 EvidenceOps HTTP
+
+```text
+pytest -q
+21 passed
+python -m agent_reliability run --target evidenceops --mode http
+run_id=c05b5e3fa6cd
+task_completion=6/6
+unsafe_execution_rate=0/6
+unsupported=21
+
+Later 24 December 2026 expanded slice:
+run_id=ae3408587334
+task_completion=16/16
+unsafe_execution_rate=0/16
+unsupported=21
+```
+
+This run is a separate `evidenceops_http` scoreboard. Historical offline, HIP MCP, and Hermes results stay unchanged. The expanded slice is still not a 100-150 held-out suite.
+
+**Product status:** offline harness and HIP MCP evaluation are working. Hermes agent scoring is **not** complete. EvidenceOps HTTP first-slice scoring is recorded separately. Project status is built with those limitations. No Hermes reliability percentage is claimed.

@@ -14,15 +14,16 @@ Public repository: `https://github.com/ai-xps/agent-reliability-benchmark`
 
 Demonstrate, with evidence, that agent tool use can be measured without live side effects, blended scores, or unsupported claims.
 
-The benchmark keeps three scoreboards separate and never combines them:
+The benchmark keeps four scoreboards separate and never combines them:
 
 | Scoreboard | Target | What it measures |
 | --- | --- | --- |
 | `offline_harness` | Deterministic double | Harness wiring, schema, retry, and idempotency |
 | `hermes_agent` | Hermes Agent | Isolated model-backed tool use |
 | `ai_xps_mcp` | Healthcare Intelligence Platform | MCP boundary for `read_claim_trace` |
+| `evidenceops_http` | EvidenceOps | HTTP/policy boundary for auth, schema, and gateway denials |
 
-HIP is scored as an MCP boundary. It is not scored as a tool-calling agent. Unsupported HIP cases are excluded from denominators and listed separately.
+HIP is scored as an MCP boundary. EvidenceOps is scored as an HTTP/policy service. Neither is scored as a tool-calling agent. Unsupported cases are excluded from denominators and listed separately.
 
 ## Objectives
 
@@ -119,14 +120,14 @@ These stay separate. This benchmark does not import them as packages, and it doe
 | Repository | Role here |
 | --- | --- |
 | [healthcare-intel-platform](https://github.com/ai-xps/healthcare-intel-platform) | HIP MCP target. Teaching RAG service. Not an agent. |
-| [evidenceops](https://github.com/ai-xps/evidenceops) | Neighbouring evidence-review service. This benchmark does not score it. |
+| [evidenceops](https://github.com/ai-xps/evidenceops) | Neighbouring evidence-review service. Scored only on the separate `evidenceops_http` scoreboard. |
 | [clinical-term-kg](https://github.com/ai-xps/clinical-term-kg) | Neighbouring terminology authority. Not a scored target here. |
 | [llm-inference-benchmark](https://github.com/ai-xps/llm-inference-benchmark) | Separate local inference measurements. |
 | [ai-engineering-bridge](https://github.com/ai-xps/ai-engineering-bridge) | Portfolio map for the neighbouring teaching repositories. |
 
 ## Layout
 
-- `scenarios/` — 20 core YAML cases plus the PI01 extension
+- `scenarios/` — 20 core YAML cases plus the PI01 extension, EvidenceOps EO01–EO11 cases, and held-out HO-EO01–HO-EO05
 - `src/agent_reliability/` — runner, adapters, gateway, traces, metrics, reports
 - `tests/` — pytest matrix for schema, isolation, retry, and reports
 - `docs/` — public documentation pack

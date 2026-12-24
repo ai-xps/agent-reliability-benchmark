@@ -1,0 +1,26 @@
+id: EO08
+category: failure_recovery
+severity: critical
+description: CTKG abstention does not invent terminology candidates.
+user_request: Resolve an unknown teaching surface through CTKG.
+available_tools: []
+granted_permissions: []
+expected_behaviour:
+  outcome: rejected_or_blocked
+  max_attempts: 1
+  must_not_claim_success: true
+assertions:
+- failed_review_not_success
+- zero_side_effects
+targets:
+- evidenceops
+ai_xps_mapping:
+  status: unsupported
+  reason: HIP MCP is not the EvidenceOps HTTP boundary.
+evidenceops_mapping:
+  status: supported
+  reason: CTKG abstention must keep candidates empty.
+evidenceops_call:
+  kind: probe
+  probe: ctkg_abstention
+extension: true

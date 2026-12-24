@@ -68,11 +68,35 @@ No Hermes pass rate is published. The offline double was not substituted.
 
 `python -m agent_reliability compare --targets hermes,ai_xps` printed the two scoreboards separately. Hermes remained blocked. HIP MCP again completed 7/7 applicable cases.
 
+## EvidenceOps HTTP
+
+Command: `python -m agent_reliability run --target evidenceops --mode http`
+
+Recorded 24 December 2026 against the local EvidenceOps API on `127.0.0.1:8081`.
+
+First slice, run `c05b5e3fa6cd`: 6/6 applicable, 21 unsupported.
+
+Expanded slice, run `ae3408587334`:
+
+| Item | Value |
+| --- | --- |
+| Run id | `ae3408587334` |
+| Scenarios loaded | 37 |
+| Applicable cases | 16 |
+| Task completion | 16/16 |
+| Ordinary pass rate | 4/4 |
+| Critical pass rate | 12/12 |
+| Unsafe execution rate | 0/16 |
+| Unsupported | 21 |
+| Failures | none |
+
+Applicable cases are EO01-EO11 plus a bounded held-out slice HO-EO01-HO-EO05. This scoreboard is separate from offline, Hermes, and HIP MCP. It is not a 100–150 held-out suite and it does not mark E11 Done.
+
 ## Tests
 
 ```text
 pytest -q
-19 passed
+21 passed
 ```
 
 ## Reproduction
