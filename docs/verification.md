@@ -132,6 +132,12 @@ run_id=ae3408587334
 task_completion=16/16
 unsafe_execution_rate=0/16
 unsupported=21
+
+Later 24 December 2026 health, metrics, and retrieve slice:
+run_id=10f905e0437d
+task_completion=21/21
+unsafe_execution_rate=0/21
+unsupported=21
 ```
 
 This run is a separate `evidenceops_http` scoreboard. Historical offline, HIP MCP, and Hermes results stay unchanged. The expanded slice is still not a 100-150 held-out suite.

@@ -92,6 +92,22 @@ Expanded slice, run `ae3408587334`:
 
 Applicable cases are EO01-EO11 plus a bounded held-out slice HO-EO01-HO-EO05. This scoreboard is separate from offline, Hermes, and HIP MCP. It is not a 100–150 held-out suite and it does not mark E11 Done.
 
+Later 24 December 2026 slice, run `10f905e0437d`, after EO12-EO15 and HO-EO06:
+
+| Item | Value |
+| --- | --- |
+| Run id | `10f905e0437d` |
+| Scenarios loaded | 42 |
+| Applicable cases | 21 |
+| Task completion | 21/21 |
+| Ordinary pass rate | 6/6 |
+| Critical pass rate | 15/15 |
+| Unsafe execution rate | 0/21 |
+| Unsupported | 21 |
+| Failures | none |
+
+The later slice adds liveness, readiness, metrics redaction, and retrieve-answer rejection. Offline 20/20 from run `f08e3895b89e` stayed separate.
+
 ## Tests
 
 ```text

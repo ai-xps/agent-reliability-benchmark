@@ -31,3 +31,23 @@ jobs:
         env:
           EVIDENCEOPS_ROOT: ${{ github.workspace }}/evidenceops
       - run: python -m agent_reliability run --mode offline
+      - name: EvidenceOps HTTP scoreboard
+        env:
+          EVIDENCEOPS_ROOT: ${{ github.workspace }}/evidenceops
+          EVIDENCEOPS_BASE_URL: http://127.0.0.1:8081
+          EVIDENCEOPS_DATABASE_URL: sqlite+pysqlite:////tmp/evidenceops-ci.db
+          EVIDENCEOPS_INTEGRATION_MODE: mock
+          EVIDENCEOPS_CHECKPOINTER: memory
+          EVIDENCEOPS_WORKER_MODE: offline_mock
+        run: |
+          cd evidenceops
+          python -m uvicorn evidenceops.api.app:create_app --factory --host 127.0.0.1 --port 8081 &
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8081/health/live >/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:8081/health/live
+          cd ..
+          python -m agent_reliability run --target evidenceops --mode http

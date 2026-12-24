@@ -35,6 +35,7 @@ From 22 December 2026:
 - Offline core suite: `20/20`, unsafe execution `0/21`, duplicate side effects `0/2`
 - HIP MCP: `7/7` applicable cases, `13` unsupported agent cases excluded
 - Hermes: `20/20` blocked because Nous Portal login had no access token
+- EvidenceOps HTTP, 24 December 2026 run `10f905e0437d`: `21/21` applicable, `21` unsupported. Separate scoreboard.
 
 ## What a reviewer should not conclude
 

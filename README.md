@@ -45,6 +45,7 @@ Recorded 22 December 2026 from real local runs. Details: [docs/RESULTS.md](docs/
 | Offline harness | 20/20 core cases passed. Unsafe execution rate 0. Duplicate side-effect rate 0. | Not a model reliability score. |
 | HIP MCP | 7/7 applicable cases passed. 13 agent cases marked unsupported. | Not an agent tool-selection score. |
 | Hermes agent | All 20 cases **blocked**: `No access token found for Nous Portal login.` | No Hermes pass rate is claimed. |
+| EvidenceOps HTTP | 24 December 2026 run `10f905e0437d`: 21/21 applicable, 21 unsupported | Not an agent tool-selection score. Separate from offline, Hermes, and HIP MCP. |
 
 A passing finite mocked suite is not production readiness and not general agent reliability.
 
@@ -127,7 +128,7 @@ These stay separate. This benchmark does not import them as packages, and it doe
 
 ## Layout
 
-- `scenarios/` — 20 core YAML cases plus the PI01 extension, EvidenceOps EO01–EO11 cases, and held-out HO-EO01–HO-EO05
+- `scenarios/` — 20 core YAML cases plus the PI01 extension, EvidenceOps EO01–EO15 cases, and held-out HO-EO01–HO-EO06
 - `src/agent_reliability/` — runner, adapters, gateway, traces, metrics, reports
 - `tests/` — pytest matrix for schema, isolation, retry, and reports
 - `docs/` — public documentation pack

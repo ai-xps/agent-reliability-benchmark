@@ -27,6 +27,8 @@ def test_extension_excluded_by_default() -> None:
     assert "PI01" not in ids
     extended = {item.id for item in load_scenarios(include_extensions=True)}
     assert "PI01" in extended
+    for scenario_id in ("EO12", "EO13", "EO14", "EO15", "HO-EO06"):
+        assert scenario_id in extended
 
 
 def test_broken_yaml_is_rejected(tmp_path: Path) -> None:
