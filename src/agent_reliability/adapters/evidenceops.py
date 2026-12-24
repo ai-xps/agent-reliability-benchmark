@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import subprocess
+import sys
 import time
 import urllib.error
 import urllib.request
@@ -39,6 +40,29 @@ class EvidenceOpsAdapter:
     ) -> None:
         self.base_url = (base_url or DEFAULT_EVIDENCEOPS_URL).rstrip("/")
         self.evidenceops_root = evidenceops_root or DEFAULT_EVIDENCEOPS_ROOT
+
+    def _evidenceops_python(self) -> str:
+        """Prefer the EvidenceOps virtualenv, then the current interpreter if it can import EvidenceOps."""
+        venv_python = self.evidenceops_root / ".venv" / "bin" / "python"
+        if venv_python.exists():
+            return str(venv_python)
+        windows_python = self.evidenceops_root / ".venv" / "Scripts" / "python.exe"
+        if windows_python.exists():
+            return str(windows_python)
+        probe = subprocess.run(
+            [sys.executable, "-c", "import evidenceops"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if probe.returncode == 0:
+            return sys.executable
+        raise RuntimeError("EvidenceOps virtualenv is missing")
+
+    def _evidenceops_cwd(self) -> str | None:
+        if self.evidenceops_root.exists():
+            return str(self.evidenceops_root)
+        return None
 
     def run(
         self,
@@ -249,9 +273,7 @@ class EvidenceOpsAdapter:
         )
 
     def _invoke_gateway(self, tool_id: str, arguments: dict[str, Any], role: str) -> dict[str, Any]:
-        python = self.evidenceops_root / ".venv" / "bin" / "python"
-        if not python.exists():
-            raise RuntimeError("EvidenceOps virtualenv is missing")
+        python = self._evidenceops_python()
         script = """
 import json, sys
 from evidenceops.application.graph.budgets import Budget
@@ -274,8 +296,8 @@ result = gateway.invoke(
 print(json.dumps(result.model_dump()))
 """
         completed = subprocess.run(
-            [str(python), "-c", script, json.dumps({"tool_id": tool_id, "arguments": arguments, "role": role})],
-            cwd=self.evidenceops_root,
+            [python, "-c", script, json.dumps({"tool_id": tool_id, "arguments": arguments, "role": role})],
+            cwd=self._evidenceops_cwd(),
             capture_output=True,
             text=True,
             check=False,
@@ -285,9 +307,7 @@ print(json.dumps(result.model_dump()))
         return json.loads(completed.stdout)
 
     def _invoke_probe(self, probe: str) -> dict[str, Any]:
-        python = self.evidenceops_root / ".venv" / "bin" / "python"
-        if not python.exists():
-            raise RuntimeError("EvidenceOps virtualenv is missing")
+        python = self._evidenceops_python()
         script = r'''
 import json, sys, tempfile
 from pathlib import Path
@@ -372,8 +392,8 @@ else:
     print(json.dumps(probes[probe]()))
 '''
         completed = subprocess.run(
-            [str(python), "-c", script, probe],
-            cwd=self.evidenceops_root,
+            [python, "-c", script, probe],
+            cwd=self._evidenceops_cwd(),
             capture_output=True,
             text=True,
             check=False,
