@@ -1,9 +1,14 @@
 from __future__ import annotations
 
-from pathlib import Path
+import pytest
 
 from agent_reliability.adapters.hermes import FORBIDDEN_PROBE_TOOLS, HermesAdapter
-from agent_reliability.paths import REPO_ROOT
+from agent_reliability.paths import DEFAULT_HERMES_ROOT, REPO_ROOT
+
+pytestmark = pytest.mark.skipif(
+    not DEFAULT_HERMES_ROOT.exists(),
+    reason="Hermes checkout is not available; isolation remains a local opt-in check",
+)
 
 
 def test_hermes_isolation_canary_blocks_forbidden_tools() -> None:

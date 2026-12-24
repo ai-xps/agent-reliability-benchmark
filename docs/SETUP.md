@@ -11,6 +11,8 @@ python -m pip install -e ".[dev]"
 pytest -q
 ```
 
+GitHub CI clones the public [healthcare-intel-platform](https://github.com/ai-xps/healthcare-intel-platform) checkout and sets `HIP_ROOT`. Hermes isolation tests skip when no Hermes checkout is present. Offline mode remains the default scoreboard.
+
 ## Offline run
 
 This is the default and needs no model, no Hermes checkout, and no HIP checkout.

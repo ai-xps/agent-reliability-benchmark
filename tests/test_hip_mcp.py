@@ -1,9 +1,17 @@
 from __future__ import annotations
 
+import pytest
+
 from agent_reliability.adapters.ai_xps import AiXpsAdapter
 from agent_reliability.execution.tool_gateway import ToolGateway
+from agent_reliability.paths import DEFAULT_HIP_ROOT
 from agent_reliability.tracing.recorder import TraceRecorder
 from tests.conftest import load_one
+
+pytestmark = pytest.mark.skipif(
+    not (DEFAULT_HIP_ROOT / "src" / "hip").exists(),
+    reason="HIP checkout is not available; set HIP_ROOT to run MCP boundary tests",
+)
 
 
 def _run(scenario_id: str, tmp_trace_dir):

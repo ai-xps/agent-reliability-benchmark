@@ -73,6 +73,8 @@ python -m pip install -e ".[dev]"
 pytest -q
 ```
 
+Public CI is offline plus the HIP MCP boundary, using a cloned HIP checkout. Hermes tests skip unless a local Hermes tree is present.
+
 ## CLI
 
 Default mode is offline. Agent and MCP modes are explicit.
