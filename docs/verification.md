@@ -143,3 +143,19 @@ unsupported=21
 This run is a separate `evidenceops_http` scoreboard. Historical offline, HIP MCP, and Hermes results stay unchanged. The expanded slice is still not a 100-150 held-out suite.
 
 **Product status:** offline harness and HIP MCP evaluation are working. Hermes agent scoring is **not** complete. EvidenceOps HTTP first-slice scoring is recorded separately. Project status is built with those limitations. No Hermes reliability percentage is claimed.
+
+## 25 December 2026 re-runs
+
+```text
+pytest -q
+21 passed
+python -m agent_reliability run --mode offline
+run_id=e43f6a426324
+task_completion=20/20
+python -m agent_reliability run --target ai_xps --mode mcp
+run_id=d6e47281bdb6
+task_completion=7/7
+unsupported=13
+```
+
+Public CI now clones HIP and runs the MCP scoreboard as a separate job step. Hermes remains blocked without Nous authentication.

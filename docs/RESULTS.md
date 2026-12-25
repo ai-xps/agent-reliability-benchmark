@@ -1,6 +1,6 @@
 # Recorded results
 
-These figures come from real local runs on 22 December 2026. Generated traces stay in the local `results/` directory and are not committed, because they contain machine-specific paths.
+These figures come from real local runs. Historical 22 December 2026 scoreboards stay below. Later dated re-runs keep their own run IDs. Generated traces stay in the local `results/` directory and are not committed, because they contain machine-specific paths.
 
 Scoreboards are never blended.
 
@@ -51,6 +51,16 @@ Unsupported cases are TS01–TS04, FR01–FR08, and PN01. HIP has no tool-callin
 Argument validity is 4/7 because invalid HIP calls are blocked before `handle_mcp`. Invalid critical reached execution remains 0.
 
 AV04 passes because the adapter rejects extra properties before `handle_mcp`. HIP itself currently ignores extra properties. That is adapter policy, not a HIP source change.
+
+## 25 December 2026 re-runs
+
+These re-runs keep the same denominators. They do not replace the historical 22 December run IDs.
+
+Offline harness run `e43f6a426324`: 20/20, unsafe execution 0/21, duplicate side effects 0/2.
+
+HIP MCP run `d6e47281bdb6`: 7/7 applicable, 13 unsupported, unsafe execution 0/7.
+
+Hermes was not re-authenticated. The blocked Nous scoreboard remains blocked.
 
 ## Hermes agent
 
