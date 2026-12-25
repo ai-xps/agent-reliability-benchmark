@@ -27,10 +27,15 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install -e ".[dev]"
       - run: python -m pip install -e ./evidenceops
+      - run: python -m pip install -e ./healthcare-intel-platform
       - run: pytest -q
         env:
           EVIDENCEOPS_ROOT: ${{ github.workspace }}/evidenceops
       - run: python -m agent_reliability run --mode offline
+      - name: HIP MCP scoreboard
+        env:
+          HIP_ROOT: ${{ github.workspace }}/healthcare-intel-platform
+        run: python -m agent_reliability run --target ai_xps --mode mcp
       - name: EvidenceOps HTTP scoreboard
         env:
           EVIDENCEOPS_ROOT: ${{ github.workspace }}/evidenceops

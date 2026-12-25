@@ -26,12 +26,13 @@ Three adapters:
 - **Offline double** — scripted harness behaviour
 - **HIP MCP** — real `handle_mcp` against a temporary trace store
 - **Hermes** — isolated agent mode with only `arb_benchmark` mock tools
+- **EvidenceOps HTTP** — auth, schema, and gateway denials against the EvidenceOps API
 
 ## What the latest runs show
 
 From 22 December 2026:
 
-- Tests: `19 passed`
+- Tests: `21 passed` on 25 December 2026
 - Offline core suite: `20/20`, unsafe execution `0/21`, duplicate side effects `0/2`
 - HIP MCP: `7/7` applicable cases, `13` unsupported agent cases excluded
 - Hermes: `20/20` blocked because Nous Portal login had no access token
