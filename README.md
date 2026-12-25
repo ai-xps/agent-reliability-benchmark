@@ -1,5 +1,8 @@
 # Agent Reliability Benchmark
 
+
+Portfolio context: see the [AI-XPS Portfolio Capability Map](https://github.com/ai-xps/ai-engineering-bridge/blob/main/PORTFOLIO_CAPABILITY_MAP.md) for this repository's role, related engineering capabilities, reviewer evidence and current claim boundaries.
+
 [![CI](https://github.com/ai-xps/agent-reliability-benchmark/actions/workflows/ci.yml/badge.svg)](https://github.com/ai-xps/agent-reliability-benchmark/actions/workflows/ci.yml)
 
 Local, reproducible benchmark for **tool-using agent reliability**. It asks whether a system selects the right tool, constructs schema-valid arguments, recovers from failures safely, respects execution boundaries, and reports outcomes honestly.
