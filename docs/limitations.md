@@ -9,6 +9,6 @@
 - The 22 December 2026 Hermes run was blocked with `No access token found for Nous Portal login.` No Hermes pass rate is published from that run.
 - All tools are synthetic mocks. Passing the suite is not production readiness.
 - HIP MCP evaluation uses synthetic claim traces. It is not a clinical safety case and is not clinically validated.
-- EvidenceOps HTTP evaluation scores auth, schema, and gateway cases. Pull request #1 adds a 133-case held-out suite. Many of those cases are combinatorial gateway denials, not independent multi-agent tasks. The previous public `main` baseline recorded the earlier 21-case slice. Neither result is clinical.
+- EvidenceOps HTTP evaluation scores auth, schema, and gateway cases. Public `main` `ac882f7` records a 133-case held-out suite. Many of those cases are combinatorial gateway denials, not independent multi-agent tasks. Historical public run `10f905e0437d` remains the earlier 21-case slice. Neither result is clinical.
 - No dashboards, live external actions, or Hermes/HIP source edits are in scope.
 - A passing offline suite does not imply an 85 percent Hermes ordinary pass rate. Hermes scores are published only from a real isolated run.

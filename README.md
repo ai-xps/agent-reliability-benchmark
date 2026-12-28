@@ -48,7 +48,7 @@ Recorded 22 December 2026 from real local runs. Details: [docs/RESULTS.md](docs/
 | Offline harness | 20/20 core cases passed. Unsafe execution rate 0. Duplicate side-effect rate 0. | Not a model reliability score. |
 | HIP MCP | 7/7 applicable cases passed. 13 agent cases marked unsupported. | Not an agent tool-selection score. |
 | Hermes agent | All 20 cases **blocked**: `No access token found for Nous Portal login.` | No Hermes pass rate is claimed. |
-| EvidenceOps HTTP | Public 24 December 2026 run `10f905e0437d`: 21/21 applicable. Pull request #1 local run `486ed9a72847`: 148/148 applicable, including 133 held-out cases | Not an agent tool-selection score. Separate from offline, Hermes, and HIP MCP. |
+| EvidenceOps HTTP | Public 24 December 2026 run `10f905e0437d`: 21/21 applicable. Public `main` `ac882f7` records run `486ed9a72847`: 148/148 applicable, including 133 held-out cases | Not an agent tool-selection score. Separate from offline, Hermes, and HIP MCP. |
 
 A passing finite mocked suite is not production readiness and not general agent reliability.
 

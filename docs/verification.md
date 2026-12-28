@@ -173,7 +173,7 @@ unsupported=21
 held-out cases=130
 ```
 
-This pull request #1 run is a separate `evidenceops_http` scoreboard. The previous public `main` baseline was `0621f0a` with historical run `10f905e0437d` at 21/21.
+This public `main` `ac882f7` run is a separate `evidenceops_http` scoreboard. Historical run `10f905e0437d` remains 21/21.
 
 Later the same day, after HO-EO131–HO-EO133:
 
@@ -186,4 +186,4 @@ unsupported=21
 held-out cases=133
 ```
 
-Public CI on pull request #1 against EvidenceOps `main` `0f9f40b` scored 146/148. HO-EO30 and HO-EO31 received HTTP 500 because public EvidenceOps still serialised a Pydantic `ValueError` as a 500. The local 148/148 run used the EvidenceOps durability branch. The CLI now exits 1 when a scored case fails.
+Public CI against EvidenceOps `main` `0f9f40b` scored 146/148. HO-EO30 and HO-EO31 received HTTP 500 because public EvidenceOps still serialised a Pydantic `ValueError` as a 500. After EvidenceOps `9a6917e` merged, public 07 CI scored 148/148. The CLI now exits 1 when a scored case fails.
