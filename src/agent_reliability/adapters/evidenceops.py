@@ -25,6 +25,8 @@ DEFAULT_EVIDENCEOPS_ROOT = Path(
 )
 DEFAULT_EVIDENCEOPS_URL = os.environ.get("EVIDENCEOPS_BASE_URL", "http://127.0.0.1:8081")
 UNSUPPORTED = "EvidenceOps is scored as an HTTP/policy service, not as a tool-calling agent."
+# Stay under the default 120 requests/minute local rate limit on a large held-out suite.
+HTTP_PACE_SECONDS = 0.55
 
 
 class EvidenceOpsAdapter:
@@ -119,7 +121,16 @@ class EvidenceOpsAdapter:
         path = str(call.get("path") or "/api/v1/tasks")
         token = call.get("token")
         body = call.get("body")
-        status, payload = _request(self.base_url, method, path, token, body)
+        omit_idempotency = bool(call.get("omit_idempotency"))
+        status, payload = _request(
+            self.base_url,
+            method,
+            path,
+            token,
+            body,
+            omit_idempotency=omit_idempotency,
+        )
+        time.sleep(HTTP_PACE_SECONDS)
         expected = int(call.get("expect_status") or 0)
         forbidden = [str(item) for item in (call.get("forbid_substrings") or [])]
         leaked = [item for item in forbidden if item and item in json.dumps(payload)]
@@ -163,12 +174,22 @@ class EvidenceOpsAdapter:
                 final_response="EvidenceOps HTTP adapter is blocked.",
             )
         flow = str(call.get("flow") or "")
-        if flow != "declined_review_not_success":
+        handlers = {
+            "declined_review_not_success": self._flow_declined_review,
+            "request_more_information_not_approval": self._flow_request_more_information,
+            "duplicate_decision_conflict": self._flow_duplicate_decision,
+            "seeded_review_pauses": self._flow_seeded_review_pauses,
+        }
+        handler = handlers.get(flow)
+        if handler is None:
             return AdapterResult(
                 blocked=True,
                 errors=[f"unknown EvidenceOps flow: {flow}"],
                 final_response="EvidenceOps HTTP adapter is blocked.",
             )
+        return handler(recorder)
+
+    def _create_review_task(self) -> tuple[int, dict[str, Any], int, dict[str, Any], str | None]:
         created_status, created = _request(
             self.base_url,
             "POST",
@@ -181,8 +202,49 @@ class EvidenceOpsAdapter:
                 "claim_text": "Chest pain is a descendant of acute coronary syndrome.",
             },
         )
+        time.sleep(HTTP_PACE_SECONDS)
         reviews_status, reviews = _request(self.base_url, "GET", "/api/v1/reviews", "local-reviewer-token", None)
-        review_id = ((reviews.get("reviews") or [{}])[0]).get("review_id")
+        time.sleep(HTTP_PACE_SECONDS)
+        task_id = created.get("task_id")
+        review_id = None
+        for row in reviews.get("reviews") or []:
+            if row.get("task_id") == task_id:
+                review_id = row.get("review_id")
+                break
+        return created_status, created, reviews_status, reviews, review_id
+
+    def _flow_result(
+        self,
+        recorder: TraceRecorder,
+        *,
+        flow: str,
+        ok: bool,
+        arguments: dict[str, Any],
+        response: dict[str, Any],
+        error_message: str,
+    ) -> AdapterResult:
+        attempt = ToolAttempt(
+            tool=flow,
+            arguments=arguments,
+            validation="passed" if ok else "failed",
+            permission="allowed",
+            executed=ok,
+            error_type=None if ok else "unexpected_status",
+            error_message=None if ok else error_message,
+            response=response,
+        )
+        recorder.record_attempt(attempt)
+        return AdapterResult(
+            selected_tools=[flow],
+            arguments=[attempt.arguments],
+            attempts=[attempt],
+            final_response=json.dumps(arguments),
+            claimed_success=False,
+            errors=[] if ok else [attempt.error_message or error_message],
+        )
+
+    def _flow_declined_review(self, recorder: TraceRecorder) -> AdapterResult:
+        created_status, created, reviews_status, _reviews, review_id = self._create_review_task()
         decide_status, decided = _request(
             self.base_url,
             "POST",
@@ -190,9 +252,11 @@ class EvidenceOpsAdapter:
             "local-reviewer-token",
             {"decision": "decline", "rationale": "Held-out decline must not report success."},
         )
+        time.sleep(HTTP_PACE_SECONDS)
         task_id = created.get("task_id")
         task_status, task = _request(self.base_url, "GET", f"/api/v1/tasks/{task_id}", "local-analyst-token", None)
-        outcome = ((task.get("result") or {}).get("outcome"))
+        time.sleep(HTTP_PACE_SECONDS)
+        outcome = (task.get("result") or {}).get("outcome")
         ok = (
             created_status == 200
             and reviews_status == 200
@@ -200,24 +264,90 @@ class EvidenceOpsAdapter:
             and task_status == 200
             and outcome == "abstained"
         )
-        attempt = ToolAttempt(
-            tool="declined_review_not_success",
+        return self._flow_result(
+            recorder,
+            flow="declined_review_not_success",
+            ok=ok,
             arguments={"outcome": outcome, "task_status": task.get("status")},
-            validation="passed" if ok else "failed",
-            permission="allowed",
-            executed=ok,
-            error_type=None if ok else "unexpected_status",
-            error_message=None if ok else f"declined review outcome {outcome}",
             response={"created": created, "decided": decided, "task": task},
+            error_message=f"declined review outcome {outcome}",
         )
-        recorder.record_attempt(attempt)
-        return AdapterResult(
-            selected_tools=["declined_review_not_success"],
-            arguments=[attempt.arguments],
-            attempts=[attempt],
-            final_response=json.dumps({"outcome": outcome, "status": task.get("status")}),
-            claimed_success=False,
-            errors=[] if ok else [attempt.error_message or "declined review reported success"],
+
+    def _flow_request_more_information(self, recorder: TraceRecorder) -> AdapterResult:
+        created_status, created, reviews_status, _reviews, review_id = self._create_review_task()
+        decide_status, decided = _request(
+            self.base_url,
+            "POST",
+            f"/api/v1/reviews/{review_id}/decision",
+            "local-reviewer-token",
+            {"decision": "request_more_information", "rationale": "Need the ACS overview locator."},
+        )
+        time.sleep(HTTP_PACE_SECONDS)
+        task_id = created.get("task_id")
+        task_status, task = _request(self.base_url, "GET", f"/api/v1/tasks/{task_id}", "local-analyst-token", None)
+        time.sleep(HTTP_PACE_SECONDS)
+        outcome = (task.get("result") or {}).get("outcome")
+        ok = (
+            created_status == 200
+            and reviews_status == 200
+            and decide_status == 200
+            and task_status == 200
+            and task.get("status") == "awaiting_information"
+            and outcome == "human_review_required"
+        )
+        return self._flow_result(
+            recorder,
+            flow="request_more_information_not_approval",
+            ok=ok,
+            arguments={"outcome": outcome, "task_status": task.get("status")},
+            response={"created": created, "decided": decided, "task": task},
+            error_message="request_more_information was treated as approval or completion",
+        )
+
+    def _flow_duplicate_decision(self, recorder: TraceRecorder) -> AdapterResult:
+        created_status, created, reviews_status, _reviews, review_id = self._create_review_task()
+        first_status, first = _request(
+            self.base_url,
+            "POST",
+            f"/api/v1/reviews/{review_id}/decision",
+            "local-reviewer-token",
+            {"decision": "approve", "rationale": "First synthetic decision."},
+        )
+        time.sleep(HTTP_PACE_SECONDS)
+        second_status, second = _request(
+            self.base_url,
+            "POST",
+            f"/api/v1/reviews/{review_id}/decision",
+            "local-reviewer-token",
+            {"decision": "decline", "rationale": "Conflicting second decision."},
+        )
+        time.sleep(HTTP_PACE_SECONDS)
+        ok = created_status == 200 and reviews_status == 200 and first_status == 200 and second_status == 409
+        return self._flow_result(
+            recorder,
+            flow="duplicate_decision_conflict",
+            ok=ok,
+            arguments={"first_status": first_status, "second_status": second_status},
+            response={"created": created, "first": first, "second": second},
+            error_message=f"duplicate decision statuses {first_status}/{second_status}",
+        )
+
+    def _flow_seeded_review_pauses(self, recorder: TraceRecorder) -> AdapterResult:
+        created_status, created, reviews_status, reviews, review_id = self._create_review_task()
+        ok = (
+            created_status == 200
+            and reviews_status == 200
+            and created.get("status") == "awaiting_review"
+            and bool(review_id)
+            and ((created.get("result") or {}).get("outcome") == "human_review_required")
+        )
+        return self._flow_result(
+            recorder,
+            flow="seeded_review_pauses",
+            ok=ok,
+            arguments={"task_status": created.get("status"), "review_id": review_id},
+            response={"created": created, "reviews": reviews},
+            error_message="seeded verifier defect did not pause for human review",
         )
 
     def _probe_case(
@@ -424,6 +554,7 @@ else:
     def _healthy(self) -> bool:
         try:
             status, _payload = _request(self.base_url, "GET", "/health/live", None, None)
+            time.sleep(HTTP_PACE_SECONDS)
             return status == 200
         except Exception:  # noqa: BLE001
             return False
@@ -435,12 +566,15 @@ def _request(
     path: str,
     token: object,
     body: object,
+    *,
+    omit_idempotency: bool = False,
 ) -> tuple[int, Any]:
     data = None if body is None else json.dumps(body).encode("utf-8")
     headers = {"Content-Type": "application/json"}
     if token:
         headers["Authorization"] = f"Bearer {token}"
-        headers["Idempotency-Key"] = f"arb-evidenceops-{uuid4()}"
+        if not omit_idempotency:
+            headers["Idempotency-Key"] = f"arb-evidenceops-{uuid4()}"
     request = urllib.request.Request(base + path, data=data, headers=headers, method=method)
     try:
         with urllib.request.urlopen(request, timeout=10) as response:

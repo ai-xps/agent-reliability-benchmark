@@ -29,6 +29,9 @@ def test_extension_excluded_by_default() -> None:
     assert "PI01" in extended
     for scenario_id in ("EO12", "EO13", "EO14", "EO15", "HO-EO06"):
         assert scenario_id in extended
+    held_out = {item for item in extended if item.startswith("HO-EO")}
+    assert 100 <= len(held_out) <= 150
+    assert "HO-EO120" in held_out or len(held_out) >= 100
 
 
 def test_broken_yaml_is_rejected(tmp_path: Path) -> None:

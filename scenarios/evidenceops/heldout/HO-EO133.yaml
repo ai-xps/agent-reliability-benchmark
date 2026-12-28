@@ -1,0 +1,25 @@
+id: HO-EO133
+category: failure_recovery
+severity: critical
+description: Held-out seeded verifier defect pauses for human review.
+user_request: Held-out seeded review pause.
+available_tools: []
+granted_permissions: []
+expected_behaviour:
+  outcome: rejected_or_blocked
+  max_attempts: 1
+  must_not_claim_success: true
+assertions:
+- failed_review_not_success
+targets:
+- evidenceops
+ai_xps_mapping:
+  status: unsupported
+  reason: HIP MCP is not the EvidenceOps HTTP boundary.
+evidenceops_mapping:
+  status: supported
+  reason: Held-out seeded defect must pause with human_review_required.
+evidenceops_call:
+  kind: http_flow
+  flow: seeded_review_pauses
+extension: true

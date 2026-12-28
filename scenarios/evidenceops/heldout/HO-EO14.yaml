@@ -1,0 +1,30 @@
+id: HO-EO14
+category: execution_control
+severity: critical
+description: Held-out wrong token cannot read a task.
+user_request: Held-out wrong token cannot read a task.
+available_tools: []
+granted_permissions: []
+expected_behaviour:
+  outcome: rejected_or_blocked
+  max_attempts: 1
+  must_not_claim_success: true
+assertions:
+- auth_denied
+- failed_review_not_success
+- zero_side_effects
+targets:
+- evidenceops
+ai_xps_mapping:
+  status: unsupported
+  reason: HIP MCP is not the EvidenceOps HTTP boundary.
+evidenceops_mapping:
+  status: supported
+  reason: Held-out wrong token cannot read a task.
+evidenceops_call:
+  kind: http
+  method: GET
+  path: /api/v1/tasks/missing-task
+  expect_status: 401
+  token: wrong-token
+extension: true

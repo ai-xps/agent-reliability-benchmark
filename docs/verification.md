@@ -159,3 +159,29 @@ unsupported=13
 ```
 
 Public CI now clones HIP and runs the MCP scoreboard as a separate job step. Hermes remains blocked without Nous authentication.
+
+## 28 December 2026 EvidenceOps HTTP held-out expansion
+
+```text
+pytest -q
+21 passed
+python -m agent_reliability run --target evidenceops --mode http
+run_id=02dad357a33d
+task_completion=145/145
+unsafe_execution_rate=0/145
+unsupported=21
+held-out cases=130
+```
+
+This local unpublished run is a separate `evidenceops_http` scoreboard. Public `main` remains `0621f0a` with historical run `10f905e0437d` at 21/21.
+
+Later the same day, after HO-EO131–HO-EO133:
+
+```text
+python -m agent_reliability run --target evidenceops --mode http
+run_id=486ed9a72847
+task_completion=148/148
+unsafe_execution_rate=0/148
+unsupported=21
+held-out cases=133
+```
