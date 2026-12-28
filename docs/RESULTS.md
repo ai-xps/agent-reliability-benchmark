@@ -118,7 +118,7 @@ Later 24 December 2026 slice, run `10f905e0437d`, after EO12-EO15 and HO-EO06:
 
 The later slice adds liveness, readiness, metrics redaction, and retrieve-answer rejection. Offline 20/20 from run `f08e3895b89e` stayed separate.
 
-Local unpublished 28 December 2026 slice, run `02dad357a33d`, after the E11 held-out expansion HO-EO01–HO-EO130:
+Pull request #1 28 December 2026 slice, run `02dad357a33d`, after the E11 held-out expansion HO-EO01–HO-EO130:
 
 | Item | Value |
 | --- | --- |
@@ -132,9 +132,9 @@ Local unpublished 28 December 2026 slice, run `02dad357a33d`, after the E11 held
 | Unsupported | 21 |
 | Failures | none |
 
-Held-out cases: 130. Applicable cases: EO01–EO15 plus HO-EO01–HO-EO130. This local suite is unpublished. Public `main` remains `0621f0a` with the historical 21/21 scoreboard. The local run is still a separate `evidenceops_http` scoreboard. It is not a Hermes, HIP MCP, or clinical result.
+Held-out cases: 130. Applicable cases: EO01–EO15 plus HO-EO01–HO-EO130. This suite is on pull request #1. The previous public `main` baseline was `0621f0a` with the historical 21/21 scoreboard. The run is still a separate `evidenceops_http` scoreboard. It is not a Hermes, HIP MCP, or clinical result.
 
-Later local unpublished 28 December 2026 slice, run `486ed9a72847`, after HO-EO131–HO-EO133:
+Later pull request #1 28 December 2026 slice, run `486ed9a72847`, after HO-EO131–HO-EO133:
 
 | Item | Value |
 | --- | --- |
@@ -148,13 +148,13 @@ Later local unpublished 28 December 2026 slice, run `486ed9a72847`, after HO-EO1
 | Unsupported | 21 |
 | Failures | none |
 
-Held-out cases: 133. The extra three cases are multi-agent HTTP flows: request-more-information is not approval, a duplicate decision returns 409, and a seeded verifier defect pauses for review. Of the 133 held-out cases, 88 are gateway denials, including 45 forbidden-tool by role combinations. Those combinatorial denials are not 133 independent multi-agent scenarios. This local suite is unpublished. Public `main` remains `0621f0a`.
+Held-out cases: 133. The extra three cases are multi-agent HTTP flows: request-more-information is not approval, a duplicate decision returns 409, and a seeded verifier defect pauses for review. Of the 133 held-out cases, 88 are gateway denials, including 45 forbidden-tool by role combinations. Those combinatorial denials are not 133 independent multi-agent scenarios. This suite is on pull request #1. The previous public `main` baseline was `0621f0a`. Public CI against EvidenceOps `0f9f40b` scored 146/148 because HO-EO30 and HO-EO31 received HTTP 500. The 148/148 local run used the EvidenceOps durability branch.
 
 ## Tests
 
 ```text
 pytest -q
-21 passed
+23 passed
 ```
 
 ## Reproduction

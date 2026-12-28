@@ -52,15 +52,17 @@ def main(argv: list[str] | None = None) -> int:
             output_dir=output,
         )
         _print_run(payload)
-        return 0
+        return _exit_code(payload)
     if args.command == "compare":
         output = Path(args.output_dir) if args.output_dir else RESULTS_DIR
         targets = [item.strip() for item in args.targets.split(",") if item.strip()]
         reports = compare_targets(targets, output_dir=output)
+        codes = []
         for name, payload in reports.items():
             print(f"== {name} ==")
             _print_run(payload)
-        return 0
+            codes.append(_exit_code(payload))
+        return 1 if any(codes) else 0
     if args.command == "report":
         output = Path(args.output_dir) if args.output_dir else RESULTS_DIR
         payload = load_report(args.run_id, output)
@@ -89,6 +91,13 @@ def _print_run(payload: dict) -> None:
     failures = metrics.get("failures") or []
     if failures:
         print("failures=" + ",".join(item["id"] for item in failures))
+
+
+def _exit_code(payload: dict) -> int:
+    """Fail the process when a scored case fails. Blocked cases stay separate."""
+
+    failures = (payload.get("metrics") or {}).get("failures") or []
+    return 1 if failures else 0
 
 
 if __name__ == "__main__":

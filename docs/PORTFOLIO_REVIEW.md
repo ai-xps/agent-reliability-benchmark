@@ -37,7 +37,7 @@ From 22 December 2026:
 - HIP MCP: `7/7` applicable cases, `13` unsupported agent cases excluded
 - Hermes: `20/20` blocked because Nous Portal login had no access token
 - EvidenceOps HTTP, public 24 December 2026 run `10f905e0437d`: `21/21` applicable, `21` unsupported. Separate scoreboard.
-- EvidenceOps HTTP, local unpublished 28 December 2026 run `02dad357a33d`: `145/145` applicable, including 130 held-out cases. Later local run `486ed9a72847`: `148/148` applicable, including 133 held-out cases. Public `main` remains `0621f0a`.
+- EvidenceOps HTTP, pull request #1 local run `02dad357a33d`: `145/145` applicable, including 130 held-out cases. Later local run `486ed9a72847`: `148/148` applicable, including 133 held-out cases. The previous public `main` baseline was `0621f0a`.
 
 ## What a reviewer should not conclude
 
