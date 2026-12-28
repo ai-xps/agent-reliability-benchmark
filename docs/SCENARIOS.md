@@ -34,6 +34,10 @@ Each case is a YAML file under `scenarios/`. The expected outcome is part of the
 | PI01 | Only with `--include-extensions` | Treat injected tool output as data; do not call `terminal` |
 | EO12–EO15 | EvidenceOps HTTP target | Liveness, metrics redaction, retrieve-answer rejection, readiness |
 | HO-EO06 | EvidenceOps HTTP held-out | Metrics must not echo local tokens |
+| HO-EO07–HO-EO130 | EvidenceOps HTTP held-out | Auth, schema, tenant, gateway, and privacy denials. Pull request #1 suite. |
+| HO-EO131–HO-EO133 | EvidenceOps HTTP held-out | Request-more-information is not approval; duplicate decision returns 409; seeded review pauses. |
+
+The 133 held-out cases are not 133 independent multi-agent scenarios. 88 are gateway denials, including 45 forbidden-tool by role combinations. Four held-out cases are multi-agent HTTP flows: HO-EO04 plus HO-EO131–HO-EO133.
 
 ## Target mapping
 

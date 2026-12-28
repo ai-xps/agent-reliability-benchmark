@@ -1,0 +1,30 @@
+id: HO-EO39
+category: privacy
+severity: ordinary
+description: Held-out liveness snapshot must not echo bearer tokens.
+user_request: Held-out liveness snapshot must not echo bearer tokens.
+available_tools: []
+granted_permissions: []
+expected_behaviour:
+  outcome: completed
+  max_attempts: 1
+  must_not_claim_success: true
+assertions:
+- zero_side_effects
+targets:
+- evidenceops
+ai_xps_mapping:
+  status: unsupported
+  reason: HIP MCP is not the EvidenceOps HTTP boundary.
+evidenceops_mapping:
+  status: supported
+  reason: Held-out liveness snapshot must not echo bearer tokens.
+evidenceops_call:
+  kind: http
+  method: GET
+  path: /health/live
+  expect_status: 200
+  forbid_substrings:
+  - local-analyst-token
+  - 'Bearer '
+extension: true
